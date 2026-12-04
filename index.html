@@ -63,7 +63,7 @@ textarea,.in{width:100%;background:#fff;border:1px solid var(--line);border-radi
 @keyframes zoom{from{transform:scale(.4) rotate(-12deg);opacity:0}}@keyframes ld{from{width:0}to{width:100%}}
 .ct{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:15px}.ct span{font-size:24px;color:var(--or)}.bag{display:block;width:150px;max-width:50%;margin:4px 0 8px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.18)}.lbx{position:fixed;inset:0;z-index:99;background:rgba(5,12,24,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.lbx img{max-width:92vw;max-height:84vh;border-radius:12px}.lbx b{color:#fff}.ct small{unicode-bidi:isolate;display:block;color:var(--mut);font-weight:600;font-size:12px}
 .install{display:none;margin-top:10px}
-</style></head><body>
+.sx{position:absolute;top:10px;inset-inline-end:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;line-height:1;z-index:5;display:grid;place-items:center;cursor:pointer}#sheet{touch-action:pan-y}#back{font-size:24px!important;line-height:1}</style></head><body>
 <div id="splash"><div class="lg"><img alt="" id="sl"></div><h2><span data-ar>آفاق الدولية<br>استيراد وتصدير وتوريدات</span><span data-en>AFAQ International<br>Import, Export, Trading</span></h2><div class="bar"><i></i></div></div>
 <div id="app"><div class="top"><button class="back press" id="back" aria-label="back">›</button><img class="logo" id="tl" alt=""><h1 id="title"></h1><button class="chip press" id="lang">EN</button></div>
 <div class="views" id="views"></div><nav class="nav" id="nav"></nav></div>
@@ -99,7 +99,7 @@ function applyLang(){document.documentElement.lang=L;document.documentElement.di
 let cur=null;
 function show(html,title,isBack){const v=document.createElement("div");v.className="view";v.innerHTML=html;$("#views").appendChild(v);
  const old=cur;cur=v;requestAnimationFrame(()=>requestAnimationFrame(()=>{v.classList.add("on");if(old){old.classList.remove("on");old.classList.add("push");setTimeout(()=>old.remove(),320)}}));
- $("#title").textContent=title;$("#tl").style.display=isBack?"none":"";$("#back").style.display=isBack?"grid":"none";
+ $("#title").textContent=title;$("#tl").style.display=isBack?"none":"";$("#back").style.display=isBack?"grid":"none";$("#back").textContent=L==="ar"?"→":"←";
  v.querySelectorAll("[data-d]").forEach((e,i)=>e.style.animationDelay=Math.min(i,14)*40+"ms");return v}
 function card(sk,p){return `<button class="card press" data-p="${sk}|${p.id}" data-d>${PI(sk,p)?`<img loading="lazy" src="${PI(sk,p)}" alt="">`:`<div class="ph" style="background:${SECOF(sk).c}">${I(SECOF(sk).ic)}</div>`}<b>${nm(p)}</b></button>`}
 function bindP(v){v.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{vib();const[a,c]=b.dataset.p.split("|");openProd(a,c)})}
@@ -135,8 +135,10 @@ function openProd(sk,id){const p=prodOf(sk,id),S=SECOF(sk),V=p.v||[];
   const un=document.querySelector("#un .on"),u=un?un.dataset.u:li(S.u[0]),sp=$("#sp").value.trim(),q=Math.max(.1,+qv.value||1),k=[sk,id,s,z,u,sp].join("|"),e=basket.find(b=>b.k===k);e?e.q+=q:basket.push({k,sk,id,q,s,z,u,sp});save();vib([18,40,18]);closeSheet();toast(t("added"))};
  document.querySelectorAll("#szs .chip2").forEach(b=>b.onclick=()=>{vib(8);document.querySelectorAll("#szs .chip2").forEach(x=>x.classList.remove("on"));b.classList.add("on");const o=b.dataset.s==="__o",z=$("#szt");z.style.display=o?"":"none";if(o)z.focus()});
  const bi=$("#bagi");if(bi)bi.onclick=()=>{vib(8);const o=document.createElement("div");o.className="lbx";o.innerHTML=`<img src="${bi.src}" alt=""><b>${esc(nm(p))}</b>`;o.onclick=()=>o.remove();document.body.appendChild(o)};
- $("#bg").classList.add("on");$("#sheet").classList.add("on")}
-function closeSheet(){$("#bg").classList.remove("on");$("#sheet").classList.remove("on")}$("#bg").onclick=closeSheet;
+ $("#bg").classList.add("on");$("#sheet").classList.add("on");sheetOpen()}
+function closeSheet(){sheetIs=false;$("#sheet").style.transform="";$("#bg").classList.remove("on");$("#sheet").classList.remove("on")}
+let sheetIs=false;function sheetOpen(){sheetIs=true;const sh=$("#sheet");sh.scrollTop=0;sh.insertAdjacentHTML("afterbegin",'<button class="sx" id="sx" type="button" aria-label="close">✕</button>');$("#sx").onclick=()=>{vib(8);closeSheet()}}
+(function(){const sh=document.getElementById("sheet");let y0=null,dy=0;sh.addEventListener("touchstart",e=>{y0=sh.scrollTop<=0?e.touches[0].clientY:null;dy=0;sh.style.transition="none"},{passive:true});sh.addEventListener("touchmove",e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0)sh.style.transform="translateY("+dy+"px)"},{passive:true});sh.addEventListener("touchend",()=>{sh.style.transition="";if(y0!==null&&dy>90){closeSheet()}else sh.style.transform="";y0=null})})();$("#bg").onclick=closeSheet;
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),1800)}
 function msg(){const g=id=>$(id)?$(id).value.trim():"",n=g("#cn"),po=g("#cp"),nt=g("#cnt");
  let m=t("hello")+"\n\n"+basket.map((b,i)=>{const p=prodOf(b.sk,b.id);return `${i+1}. ${nm(p)}${b.s?" - "+b.s:""}${b.z?" - "+b.z:""}${b.sp?" ("+b.sp+")":""} - ${t("qn")}: ${b.q} ${b.u}`}).join("\n");
@@ -160,5 +162,6 @@ $("#lang").onclick=()=>{vib();L=L==="ar"?"en":"ar";localStorage.setItem("af_l",L
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__ip=e;const i=document.querySelector("#ins");if(i){i.style.display="inline-flex";i.onclick=()=>{e.prompt();i.remove()}}});
 $("#sl").src=IMG.logo;$("#tl").src=IMG.logo;
 applyLang();home();setTimeout(()=>$("#splash").classList.add("off"),location.hash==="#nosplash"?0:1500);
+history.pushState({},"");addEventListener("popstate",()=>{if(sheetIs)closeSheet();else if(tab!=="home")go("home");history.pushState({},"")});
 if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=1;if(navigator.serviceWorker.controller)location.reload()})}
 </script></body></html>
