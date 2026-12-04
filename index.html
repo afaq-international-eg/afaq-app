@@ -160,5 +160,5 @@ $("#lang").onclick=()=>{vib();L=L==="ar"?"en":"ar";localStorage.setItem("af_l",L
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__ip=e;const i=document.querySelector("#ins");if(i){i.style.display="inline-flex";i.onclick=()=>{e.prompt();i.remove()}}});
 $("#sl").src=IMG.logo;$("#tl").src=IMG.logo;
 applyLang();home();setTimeout(()=>$("#splash").classList.add("off"),location.hash==="#nosplash"?0:1500);
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});let rl=0;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=1;if(navigator.serviceWorker.controller)location.reload()})}
 </script></body></html>
